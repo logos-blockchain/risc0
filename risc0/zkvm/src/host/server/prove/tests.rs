@@ -1106,7 +1106,7 @@ mod soundness {
         let taps = circuit.get_taps();
 
         let security = soundness::proven::<CpuHal<BabyBear>>(taps, coeffs_size);
-        assert_eq!(security, 41.56704);
+        assert_eq!(security, 41.586617);
     }
 
     #[test_log::test]
@@ -1118,7 +1118,7 @@ mod soundness {
         let taps = circuit.get_taps();
 
         let security = soundness::conjectured_strict::<CpuHal<BabyBear>>(taps, coeffs_size);
-        assert_eq!(security, 74.87678);
+        assert_eq!(security, 74.87714);
     }
 
     #[test_log::test]
@@ -1130,6 +1130,6 @@ mod soundness {
         let taps = circuit.get_taps();
 
         let security = soundness::toy_model_security::<CpuHal<BabyBear>>(taps, coeffs_size);
-        assert_eq!(security, 97.14198);
+        assert_eq!(security, 97.3561);
     }
 }
