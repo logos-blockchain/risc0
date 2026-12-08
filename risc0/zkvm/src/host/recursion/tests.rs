@@ -556,8 +556,7 @@ fn test_po2_16() {
             proof_system_info: PROOF_SYSTEM_INFO,
             circuit_info: CircuitImpl::CIRCUIT_INFO,
         });
-    // The recursion prover can run a program at another size, but a succinct receipt is only
-    // valid at RECURSION_PO2, even when the control root commits to the program at that size.
+    // A custom control root cannot authorize a different height for the test program.
     let err = receipt.verify_integrity_with_context(&ctx).unwrap_err();
     assert!(matches!(err, VerificationError::InvalidProof), "{err}");
 }
@@ -569,7 +568,7 @@ fn stable_root() {
 
     assert_eq!(
         ALLOWED_CONTROL_ROOT,
-        digest!("361e9e5b78c94f38bce5bb51b4c8c0464ade2e6b1a57500bb857a33443d0d775")
+        digest!("7dbfea022deb133276a8bf6fd7897c57611f650341123b4e6f87335014bf3b07")
     );
 }
 

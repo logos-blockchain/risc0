@@ -24,8 +24,11 @@ use borsh::{BorshDeserialize, BorshSerialize};
 use derive_more::Debug;
 use risc0_binfmt::{read_sha_halfs, tagged_struct, Digestible};
 use risc0_circuit_recursion::{
-    control_id::{ALLOWED_CONTROL_ROOT, MIN_LIFT_PO2, POSEIDON2_CONTROL_IDS, SHA256_CONTROL_IDS},
-    CircuitImpl, CIRCUIT,
+    control_id::{
+        ALLOWED_CONTROL_IDS, ALLOWED_CONTROL_ROOT, MIN_LIFT_PO2, POSEIDON2_CONTROL_IDS,
+        SHA256_CONTROL_IDS,
+    },
+    CircuitImpl, CIRCUIT, RECURSION_PO2,
 };
 use risc0_core::field::baby_bear::BabyBearElem;
 use risc0_zkp::{
@@ -41,14 +44,11 @@ use serde::{Deserialize, Serialize};
 use crate::{
     claim::Unknown,
     receipt::{
-        merkle::{MerkleGroup, MerkleProof},
+        merkle::{MerkleGroup, MerkleProof, ALLOWED_CODE_MERKLE_DEPTH},
         VerifierContext,
     },
     sha, MaybePruned,
 };
-
-/// Number of rows to use for the recursion circuit witness as a power of 2.
-pub const RECURSION_PO2: usize = 18;
 
 /// A succinct receipt, produced via recursion, proving the execution of the zkVM with a [STARK].
 ///
@@ -137,6 +137,21 @@ impl<Claim> SuccinctReceipt<Claim> {
             });
         }
 
+        // This root commits to the indexed, height-20 Poseidon2 programs embedded in the verifier.
+        let default_root = params.control_root == ALLOWED_CONTROL_ROOT;
+        if default_root {
+            if self.hashfn != "poseidon2" {
+                return Err(VerificationError::InvalidHashSuite);
+            }
+            let path = &self.control_inclusion_proof;
+            if path.digests.len() != ALLOWED_CODE_MERKLE_DEPTH
+                || ALLOWED_CONTROL_IDS.get(path.index as usize) != Some(&self.control_id)
+            {
+                return Err(VerificationError::ControlVerificationError {
+                    control_id: self.control_id,
+                });
+            }
+        }
         let suite = ctx
             .suites
             .get(&self.hashfn)
@@ -412,7 +427,7 @@ mod tests {
     fn succinct_receipt_verifier_parameters_is_stable() {
         assert_eq!(
             SuccinctReceiptVerifierParameters::default().digest(),
-            digest!("d6f799c1857ba2e9471f6eaae59ddea2e2763c2cc9489429ae4ef10b073dd5c2")
+            digest!("fd912aa550c407ba138066aa4f6cbebbb5022639ac6260a2812f78f071934b71")
         );
     }
 

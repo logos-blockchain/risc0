@@ -199,7 +199,7 @@ mod tests {
     fn groth16_receipt_verifier_parameters_is_stable() {
         assert_eq!(
             Groth16ReceiptVerifierParameters::default().digest(),
-            digest!("2f34b762b3b9a25873f167d89564d1ca82713587e94cb63d6b6da047a903e605")
+            digest!("b699ef1f9923165b3460c7524f542e022f883834335037cfb104d9a852420b5b")
         );
     }
 }

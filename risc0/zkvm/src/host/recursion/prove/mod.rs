@@ -54,7 +54,8 @@ use crate::{
 
 use risc0_circuit_recursion::prove::Program;
 
-pub use crate::receipt::succinct::RECURSION_PO2;
+/// Number of rows to use for the recursion circuit witness as a power of 2.
+pub use risc0_circuit_recursion::RECURSION_PO2;
 
 pub(crate) type ZkrRegistryEntry = Box<dyn Fn() -> Result<Program> + Send + 'static>;
 
