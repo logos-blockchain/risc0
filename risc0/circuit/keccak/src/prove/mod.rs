@@ -30,7 +30,6 @@ use risc0_zkp::{
     core::{digest::Digest, hash::poseidon2::Poseidon2HashSuite},
     hal::{Buffer, CircuitHal, Hal},
     verify::VerificationError,
-    GRIND_LOOKUP_BITS,
 };
 
 use self::{
@@ -192,8 +191,7 @@ where
         prover.commit_group(REGISTER_GROUP_CODE, &code.buf);
         prover.commit_group(REGISTER_GROUP_DATA, &data.buf);
 
-        prover.iop().grind(GRIND_LOOKUP_BITS);
-        let mix: [Val; REGCOUNT_MIX] = std::array::from_fn(|_| prover.iop().random_elem());
+        let mix: [Val; REGCOUNT_MIX] = prover.lookup_mix();
         let mix = self.hal.copy_from_elem("mix", mix.as_slice());
 
         let accum = self
