@@ -68,12 +68,8 @@ bazel build //zirgen/circuit/predicates:gen_predicates //zirgen/circuit/keccak:p
 bazel test //zirgen/circuit/predicates:golden_hashes_test
 bazel test //zirgen/circuit/recursion/test:test --test_filter=RECURSION.LezPowTranscript
 cd "$RISC0"
-cargo xtask pack-zkrs "$ZIRGEN/bazel-bin/zirgen/circuit/predicates"
-for h in 14 15 16 17 18; do
-    zkr="keccak_lift_${h}.zkr"
-    xz --threads=1 --check=crc64 --delta=dist=92 --lzma2=preset=3 --stdout \
-        "$ZIRGEN/bazel-bin/zirgen/circuit/keccak/$zkr" > "risc0/circuit/keccak/src/prove/$zkr.xz"
-done
+cargo xtask pack-zkrs "$ZIRGEN/bazel-bin/zirgen/circuit/predicates" \
+    --keccak-dir "$ZIRGEN/bazel-bin/zirgen/circuit/keccak"
 cargo xtask bootstrap
 ```
 
