@@ -1,7 +1,8 @@
 > [!IMPORTANT]
-> The LEZ fork changes the STARK transcript and the recursion and Keccak control roots.
-> Build the LEZ guest against the fork so it embeds the new Keccak root. Pin that
-> guest image and the same fork revision in the LEZ prover and verifier.
+> The LEZ fork changes the upstream STARK transcript and the recursion and Keccak control roots.
+> The upgrade from the 3.1.0 fork to 3.2.0 changes the recursion root and keeps the Keccak root.
+> Upgrade the prover and verifier together. The new default verifier rejects old succinct receipts.
+> Build the LEZ guest against the fork and pin its image ID alongside the fork revision.
 
 <p align="center">
   <a href="https://risczero.com" target="_blank">
