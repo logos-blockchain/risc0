@@ -11,7 +11,7 @@ import tempfile
 root = Path(__file__).resolve().parents[2]
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("lez", type=Path)
-parser.add_argument("upstream", type=Path, help="bincode upstream 3.1.0 succinct receipt on the same input")
+parser.add_argument("upstream", type=Path, help="bincode upstream 3.2.0 succinct receipt on the same input")
 parser.add_argument("po2", type=int, help="segment limit")
 parser.add_argument("receipt", type=Path, help="save or recheck a bincode fork receipt")
 parser.add_argument("--input", type=Path, default=Path(__file__).with_name("transfer.input"),
