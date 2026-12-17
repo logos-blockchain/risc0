@@ -11,7 +11,7 @@ import tempfile
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("lez", type=Path, help="LEZ git checkout")
 parser.add_argument("output", type=Path, help="destination for the combined guest and kernel binary")
-parser.add_argument("--upstream", action="store_true", help="use the original crates.io RISC Zero dependency")
+parser.add_argument("--upstream", action="store_true", help="use the matching crates.io RISC Zero release")
 args = parser.parse_args()
 fork = Path(__file__).resolve().parents[2]
 revision = "c0f9197e6a6e0e1b5bb90012cdde18ed6d3b7745"
@@ -30,6 +30,9 @@ with tempfile.TemporaryDirectory(prefix="lez-guest-") as tmp:
         patches = {"risc0-zkvm": fork / "risc0/zkvm", "risc0-zkvm-platform": fork / "risc0/zkvm/platform"}
         entries = "".join(f"{name} = {{ path = {json.dumps(str(path))} }}\n" for name, path in patches.items())
         manifest.write_text(original.replace(marker, marker + entries))
+
+    # The reference lockfile pins 3.1.0, which would leave the 3.2.0 path patch unused.
+    subprocess.run(["cargo", "update", "-p", "risc0-zkvm", "--precise", "3.2.0"], cwd=src, check=True)
 
     # cargo risczero bake selects binary packages with this metadata table.
     guest = src / "lee/privacy_preserving_circuit"
